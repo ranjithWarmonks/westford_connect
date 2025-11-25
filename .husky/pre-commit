@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+
+# Only enforce when committing on main or demo branch
+branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+if [ "$branch" = "main" ] || [ "$branch" = "demo" ]; then
+  echo "🔨 husky: Running build before commit on branch '$branch'..."
+
+  if command -v pnpm >/dev/null 2>&1; then
+    pnpm build
+  else
+    npm run build
+  fi
+
+  status=$?
+
+  if [ $status -ne 0 ]; then
+    echo "husky: commit blocked because build failed (exit $status)"
+    exit $status
+  fi
+fi
+
+exit 0
